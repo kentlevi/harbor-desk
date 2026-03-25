@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .btn-primary {
+    @apply rounded-[0.125rem] px-4 py-2 font-bold transition-all hover:brightness-110 shadow-[0_4px_14px_0_rgba(103,226,209,0.39)];
+    background: linear-gradient(135deg, #67e2d1, #85ffed);
+    color: #003731; /* on-primary color */
+  }
+}

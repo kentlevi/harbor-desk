@@ -1,0 +1,9 @@
+node_modules
+.output
+.nuxt
+.env
+dist
+*.db
+*.db-journal
+.gitignore
+.git

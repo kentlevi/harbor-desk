@@ -1,0 +1,90 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Property {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  code      String   @unique // e.g. S7G, S3B
+  city      String
+  rooms     Room[]
+}
+
+model Room {
+  id         Int       @id @default(autoincrement())
+  name       String    @unique
+  type       String
+  baseRate   Float
+  status     String    @default("Clean")
+  bookings   Booking[]
+  incidents  Incident[]
+  propertyId String?
+  property   Property? @relation(fields: [propertyId], references: [id])
+}
+
+model Incident {
+  id          String   @id @default(uuid())
+  roomName    String
+  room        Room     @relation(fields: [roomName], references: [name])
+  description String
+  severity    String   @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
+  status      String   @default("OPEN")   // OPEN, IN_PROGRESS, RESOLVED
+  reportedAt  DateTime @default(now())
+}
+
+model Booking {
+  id         String   @id @default(uuid())
+  roomNumber String
+  room       Room     @relation(fields: [roomNumber], references: [name])
+  startTime  DateTime
+  endTime    DateTime
+  status     String   @default("CONFIRMED")
+  details    String?  // JSON stringified details
+  
+  guestId    String?
+  guest      Guest?   @relation(fields: [guestId], references: [id])
+}
+
+model Guest {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  nationality String?
+  idType      String?
+  idNumber    String?
+  isVIP       Boolean   @default(false)
+  visits      Int       @default(0)
+  loyaltyTier String    @default("BRONZE") // BRONZE, SILVER, GOLD, PLATINUM
+  notes       String?
+  createdAt   DateTime  @default(now())
+  
+  bookings    Booking[]
+}
+
+model HousekeepingTask {
+  id          String   @id @default(uuid())
+  roomName    String
+  taskType    String   @default("TURNOVER") // TURNOVER, DEEP_CLEAN, INSPECTION, RESTOCK
+  priority    String   @default("NORMAL")   // LOW, NORMAL, HIGH, URGENT
+  status      String   @default("PENDING")  // PENDING, IN_PROGRESS, COMPLETED, SKIPPED
+  assignedTo  String?
+  notes       String?
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  role         String   @default("OPERATOR")
+}
